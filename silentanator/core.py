@@ -20,7 +20,7 @@ DEFAULTS = {
     'toggle': 'Ctrl+Alt+0', 'quit': 'Ctrl+Alt+Q', 'text': 'Ctrl+Alt+T',
     'cues': False, 'dot': True, 'silent': True, 'scope': 'active',
     'reference_folder': '', 'reference_files': [], 'reference_revision': '',
-    'batch_hotkeys': True,
+    'batch_hotkeys': True, 'wifi_appearance_hotkey': '', 'fast_mode': False,
 }
 SCHEMA = {
     'type': 'object', 'additionalProperties': False,
@@ -245,6 +245,9 @@ def _solve_request(image_path: Path, settings, cancel=None, on_progress=None, hi
         for image in [*(history or []), image_path]:
             if image is not None:
                 args.extend(['--image', str(image)])
+        if settings.get('fast_mode'):
+            args.extend(['-c', 'service_tier="fast"'])
+            progress('Requesting Codex Fast mode…')
         args.append('-')
         prompt = base_prompt
         prompt += f'\nThe last {new_image_count} attached image(s) form the CURRENT image input; all other images are earlier session context.\n'

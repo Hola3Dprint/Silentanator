@@ -58,6 +58,10 @@ Defaults:
 
 Setup lets you change capture, activity, text-box and exit hotkeys. Windows reserves the keys while running, so Ctrl+0 will no longer reset browser zoom. Conflicting hotkeys cause a startup error recorded in `%LOCALAPPDATA%/Silentanator/status.json`.
 
+An optional Wi-Fi appearance hotkey toggles the two local Windhawk styles while Silentanator runs. The shortcut only changes how the taskbar and Quick Settings look.
+
+Enable **Use Codex Fast mode** in Setup to request the Fast service tier on new solves. Availability depends on the selected model and ChatGPT plan, and Fast uses more of your plan allowance.
+
 Setup can disable the Ctrl+2…9 batch hotkeys if another app needs them. These count shortcuts are
 reserved while enabled; choose different shortcuts for capture/activity/text/exit.
 

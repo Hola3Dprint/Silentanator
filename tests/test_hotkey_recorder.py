@@ -23,6 +23,9 @@ class RecorderTests(unittest.TestCase):
             validate_shortcuts({**DEFAULTS, 'text': 'Ctrl+Numpad0'})
         with self.assertRaisesRegex(ValueError, 'reserved'):
             validate_shortcuts({**DEFAULTS, 'text': 'Ctrl+Numpad2'})
+        with self.assertRaisesRegex(ValueError, 'distinct'):
+            validate_shortcuts({**DEFAULTS, 'wifi_appearance_hotkey': DEFAULTS['toggle']})
+        validate_shortcuts({**DEFAULTS, 'wifi_appearance_hotkey': 'Ctrl+Alt+F10'})
 
     def test_global_hotkeys_are_released_and_restored_while_recording(self):
         keys = Hotkeys(['Ctrl+Alt+F20'])

@@ -12,6 +12,7 @@ from .core import DATA, StudySession, clear_session_pending, load_settings, solv
 from .windows import Hotkeys, SingleInstance, capture_bounds, contain_children, enable_dpi, no_activate, show_corner_dot, restore_foreground
 from .course_context import reference_folder, reference_file_paths
 from .updater import UpdateControl
+from .wifi_appearance import toggle_wifi_appearance
 
 
 def record_status(state, detail=''):
@@ -60,6 +61,11 @@ class Runner:
             for count in range(2, 10):
                 hotkeys.append(f'Ctrl+{count}')
                 self.batch_key_counts[len(hotkeys)] = count
+        self.wifi_appearance_key = None
+        self.wifi_appearance_busy = False
+        if shortcut := self.settings.get('wifi_appearance_hotkey', '').strip():
+            hotkeys.append(shortcut)
+            self.wifi_appearance_key = len(hotkeys)
         self.keys = Hotkeys(hotkeys)
         self.dot = tk.Toplevel(self.root)
         self.dot.withdraw()
@@ -105,7 +111,11 @@ class Runner:
         ttk.Label(frame, text='Live activity', font=('Segoe UI', 20, 'bold')).pack(anchor='w')
         self.updater = UpdateControl(self.root, frame, self.request_update)
         self.updater.frame.pack(fill='x', pady=(0, 3))
-        ttk.Label(frame, text=f"Capture: {self.settings['capture']}   •   Activity: {self.settings['toggle']}   •   Text box: {self.settings['text']}   •   Exit: {self.settings['quit']}\nType a question, then capture its picture. The corner dot always stays on.", wraplength=760).pack(anchor='w', pady=(6, 10))
+        shortcuts = f"Capture: {self.settings['capture']}   •   Activity: {self.settings['toggle']}   •   Text box: {self.settings['text']}   •   Exit: {self.settings['quit']}"
+        if self.wifi_appearance_key is not None:
+            shortcuts += f"   •   Wi-Fi appearance: {self.settings['wifi_appearance_hotkey']}"
+        ttk.Label(frame, text=shortcuts + '\nType a question, then capture its picture. The corner dot always stays on.',
+                  wraplength=760).pack(anchor='w', pady=(6, 10))
         self.stage = tk.StringVar(value='Ready')
         self.session_info = tk.StringVar(value=self.session_summary())
         ttk.Label(frame, textvariable=self.session_info).pack(anchor='w', pady=(0, 5))
@@ -197,8 +207,9 @@ class Runner:
         panes.add(panel, text=title)
         return view
 
-    def activity(self, detail):
-        self.stage.set(detail)
+    def activity(self, detail, *, update_stage=True):
+        if update_stage:
+            self.stage.set(detail)
         self.log.configure(state='normal')
         self.log.insert('end', f'{datetime.now():%H:%M:%S}  {detail}\n')
         self.log.see('end')
@@ -617,6 +628,20 @@ class Runner:
         except Exception as exc:
             self.events.put(('error', str(exc)))
 
+    def toggle_wifi_appearance(self):
+        if self.wifi_appearance_busy:
+            return
+        self.wifi_appearance_busy = True
+
+        def work():
+            try:
+                detail = toggle_wifi_appearance()
+            except Exception as exc:
+                detail = f'Wi-Fi appearance could not be changed: {exc}'
+            self.events.put(('wifi_appearance', detail))
+
+        threading.Thread(target=work, daemon=True).start()
+
     def tick(self):
         for key in self.keys.poll():
             try:
@@ -631,12 +656,18 @@ class Runner:
                     return
                 elif key == 4:
                     self.toggle_question_box()
+                elif key == self.wifi_appearance_key:
+                    self.toggle_wifi_appearance()
                 elif key in self.batch_key_counts:
                     self.start_batch(self.batch_key_counts[key])
             except Exception as exc:
                 self.events.put(('error', str(exc)))
         while not self.events.empty():
             state, detail = self.events.get_nowait()
+            if state == 'wifi_appearance':
+                self.wifi_appearance_busy = False
+                self.activity(detail, update_stage=not self.busy)
+                continue
             if state == 'input_sent':
                 self.question_input.configure(state='normal')
                 self.question_input.delete('1.0', 'end')

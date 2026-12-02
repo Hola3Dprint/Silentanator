@@ -20,7 +20,7 @@ ANSWER = {'sections': [{'heading': 'Weight', 'blocks': [
 
 
 class WebSearchTests(unittest.TestCase):
-    def request(self, web_search, events=()):
+    def request(self, web_search, events=(), fast_mode=False):
         received = {}
         class Buffer(io.BytesIO):
             def close(self):
@@ -38,7 +38,7 @@ class WebSearchTests(unittest.TestCase):
         with patch.object(core, 'find_codex', return_value='codex.exe'), \
              patch.object(core, 'require_subscription'), patch.object(core, 'hidden_process', side_effect=process), \
              patch.dict(os.environ, {'OPENAI_API_KEY': 'test-secret', 'CODEX_API_KEY': 'test-secret'}):
-            core._solve_request(None, core.DEFAULTS, on_progress=progress.append,
+            core._solve_request(None, {**core.DEFAULTS, 'fast_mode': fast_mode}, on_progress=progress.append,
                                 question='Find standard gravity and compute weight.', new_image_count=0,
                                 web_search=web_search,
                                 schema_value=None if web_search else {'type': 'object'})
@@ -67,6 +67,14 @@ class WebSearchTests(unittest.TestCase):
         self.assertIn('web_search="disabled"', received['args'])
         self.assertIn('--json', received['args'])
         self.assertFalse(any('Web research completed' in message for message in progress))
+
+    def test_fast_mode_passes_the_codex_service_tier_only_when_selected(self):
+        standard, _ = self.request(False)
+        self.assertNotIn('service_tier="fast"', standard['args'])
+        for web_search in (False, True):
+            fast, progress = self.request(web_search, fast_mode=True)
+            self.assertIn('service_tier="fast"', fast['args'])
+            self.assertIn('Requesting Codex Fast mode…', progress)
 
     def test_no_readable_references_does_not_block_web_solving(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(core, 'DATA', Path(directory) / 'data'):
