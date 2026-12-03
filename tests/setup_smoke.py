@@ -4,6 +4,7 @@ import tempfile
 from unittest.mock import patch
 from docx import Document
 from silentanator import setup, core
+from silentanator import system_theme
 
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
@@ -25,6 +26,16 @@ with tempfile.TemporaryDirectory() as directory:
         app = setup.Setup()
         try:
             app.root.update()
+            with patch.object(system_theme, 'prefers_dark_apps', return_value=True):
+                app.theme.refresh()
+                app.root.update()
+                assert app.theme.style.theme_use() == 'silentanator-dark'
+                assert app.reference_files_input.cget('background') == '#17181b'
+            with patch.object(system_theme, 'prefers_dark_apps', return_value=False):
+                app.theme.refresh()
+                app.root.update()
+                assert app.theme.style.theme_use() == app.theme.light_theme
+                assert app.reference_files_input.cget('background') == 'SystemWindow'
             import time
             deadline = time.monotonic() + 2
             while not app.model_catalog and time.monotonic() < deadline:

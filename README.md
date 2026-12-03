@@ -60,6 +60,8 @@ Setup lets you change capture, activity, text-box and exit hotkeys. Windows rese
 
 An optional Wi-Fi appearance hotkey toggles the two local Windhawk styles while Silentanator runs. The shortcut only changes how the taskbar and Quick Settings look.
 
+Setup, Live activity, and the question box follow the Windows app color mode and refresh when it changes.
+
 Enable **Use Codex Fast mode** in Setup to request the Fast service tier on new solves. Availability depends on the selected model and ChatGPT plan, and Fast uses more of your plan allowance.
 
 Setup can disable the Ctrl+2…9 batch hotkeys if another app needs them. These count shortcuts are

@@ -15,6 +15,7 @@ from .course_context import reference_folder, reference_file_paths
 from .updater import UpdateControl
 from .models import list_codex_models
 from .hotkey_recorder import HotkeyRecorder
+from .system_theme import SystemTheme
 
 
 HOTKEY_FIELDS = ('capture', 'toggle', 'quit', 'text')
@@ -58,13 +59,10 @@ class Setup:
         self.root.title('Silentanator Setup')
         self.root.geometry('740x700')
         self.root.minsize(700, 650)
-        style = ttk.Style()
-        style.theme_use('vista')
-        style.configure('TLabel', font=('Segoe UI', 10))
-        style.configure('TButton', padding=7)
+        self.theme = SystemTheme(self.root)
         container = ttk.Frame(self.root)
         container.pack(fill='both', expand=True)
-        canvas = tk.Canvas(container, highlightthickness=0)
+        canvas = tk.Canvas(container, highlightthickness=0, background=self.root.cget('background'))
         scroll = ttk.Scrollbar(container, orient='vertical', command=canvas.yview)
         canvas.configure(yscrollcommand=scroll.set)
         scroll.pack(side='right', fill='y')
@@ -152,7 +150,7 @@ class Setup:
         ttk.Label(course_frame, text='Folder and files can be used together. Save and restart the runner to apply.\nSelected excerpts are sent to OpenAI; original reference files stay unchanged.',
                   wraplength=640).grid(row=5, column=0, columnspan=2, sticky='w', pady=(5, 0))
         self.status = tk.StringVar(value='Ready to configure. Use the exit hotkey or Task Manager to stop the runner.')
-        ttk.Label(frame, textvariable=self.status, wraplength=665, foreground='#395575').grid(row=20, column=0, columnspan=3, sticky='w', pady=(16, 0))
+        ttk.Label(frame, textvariable=self.status, wraplength=665, style='Status.TLabel').grid(row=20, column=0, columnspan=3, sticky='w', pady=(16, 0))
         self.events = queue.Queue()
         self.root.update_idletasks()
         width = max(740, frame.winfo_reqwidth() + 12)

@@ -149,7 +149,8 @@ def launch_update(installer, restart_setup=False):
     if restart_setup:
         args.append('--restart-setup')
     # Only the installer escapes our child job; solver subprocesses remain contained.
-    return subprocess.Popen(args, close_fds=True, creationflags=0x01000000 | 0x08000000 | 0x00000200)
+    return subprocess.Popen(args, cwd=Path(installer).parent, close_fds=True,
+                            creationflags=0x01000000 | 0x08000000 | 0x00000200)
 
 
 class UpdateControl:

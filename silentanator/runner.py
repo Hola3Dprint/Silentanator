@@ -13,6 +13,7 @@ from .windows import Hotkeys, SingleInstance, capture_bounds, contain_children, 
 from .course_context import reference_folder, reference_file_paths
 from .updater import UpdateControl
 from .wifi_appearance import toggle_wifi_appearance
+from .system_theme import SystemTheme
 
 
 def record_status(state, detail=''):
@@ -41,6 +42,7 @@ class Runner:
         enable_dpi()
         self.root = tk.Tk()
         self.root.withdraw()
+        self.theme = SystemTheme(self.root)
         self.root.title('Silentanator — Live activity')
         self.root.geometry('860x900')
         self.root.minsize(700, 600)
@@ -480,7 +482,7 @@ class Runner:
         notice.overrideredirect(True)
         notice.attributes('-topmost', True)
         notice.geometry(f'+18+{self.root.winfo_screenheight()-85}')
-        tk.Label(notice, text=text, bg='#202733', fg='white', padx=14, pady=9).pack()
+        ttk.Label(notice, text=text, style='Notice.TLabel').pack()
         notice.update_idletasks()
         no_activate(notice)
         notice.deiconify()

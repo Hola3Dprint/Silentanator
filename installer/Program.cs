@@ -18,6 +18,7 @@ internal static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        string launchDirectory = Environment.CurrentDirectory;
         try
         {
             if (args.Contains("--apply-update")) return ApplyUpdate(args);
@@ -39,7 +40,7 @@ internal static class Program
         }
         catch (Exception exception)
         {
-            if (Option(args, "--log") is string log) File.WriteAllText(log, exception.ToString());
+            if (Option(args, "--log") is string log) File.WriteAllText(Path.GetFullPath(log, launchDirectory), exception.ToString());
             if (!args.Contains("--quiet") && !args.Contains("--validate-payload"))
                 MessageBox.Show(exception.Message, "Silentanator installation", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
@@ -72,7 +73,7 @@ internal static class Program
     static int ApplyUpdate(string[] args)
     {
         string directory = Path.GetFullPath(Option(args, "--dir") ?? DefaultDirectory);
-        string? report = Option(args, "--update-report");
+        string? report = Option(args, "--update-report") is string reportPath ? Path.GetFullPath(reportPath) : null;
         void Record(string state, string message)
         {
             if (report is null) return;
@@ -93,6 +94,9 @@ internal static class Program
             string marker = Path.Combine(directory, ".silentanator-install");
             if (!File.Exists(marker) || File.ReadAllText(marker).Trim() != ProductId)
                 throw new InvalidOperationException("The update destination is not a Silentanator installation.");
+            // Older app versions can launch the installer with their installation folder as its working directory.
+            // Release that handle before Install swaps the folder out.
+            Directory.SetCurrentDirectory(Path.GetDirectoryName(directory)!);
             ValidatePayload();
             Record("waiting", "Waiting for the current request and open app windows to finish.");
             if (int.TryParse(Option(args, "--wait-pid"), out int parentId))
