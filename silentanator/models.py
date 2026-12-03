@@ -8,6 +8,7 @@ import threading
 import time
 
 from .core import find_codex, hidden_process, require_subscription
+from .updater import current_version
 
 
 def image_models(entries):
@@ -78,7 +79,7 @@ def list_codex_models(configured='', cancel=None, timeout=30):
 
         try:
             send({'id': 0, 'method': 'initialize', 'params': {'clientInfo': {
-                'name': 'silentanator', 'title': 'Silentanator Setup', 'version': '1.8.0'}}})
+                'name': 'silentanator', 'title': 'Silentanator Setup', 'version': current_version()}}})
             response(0)
             send({'method': 'initialized', 'params': {}})
             entries, cursor, request_id, cursors = [], None, 1, set()

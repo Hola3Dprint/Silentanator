@@ -65,6 +65,8 @@ with tempfile.TemporaryDirectory() as directory:
                 app.add_reference_files()
             with patch.object(setup.filedialog, 'askopenfilename', return_value=str(output)):
                 app.existing_notes()
+            app.vars['wifi_appearance_hotkey'].set('Ctrl+Alt+F10')
+            app.vars['fast_mode'].set(True)
             assert app.save()
             saved = save.call_args.args[0]
             assert saved['reference_folder'] == str(folder.resolve())
@@ -72,12 +74,14 @@ with tempfile.TemporaryDirectory() as directory:
             assert saved['output'] == str(output.resolve())
             assert saved['reference_revision']
             assert saved['text'] == 'Ctrl+Alt+T'
+            assert saved['wifi_appearance_hotkey'] == 'Ctrl+Alt+F10'
+            assert saved['fast_mode'] is True
             app.vars['text'].set(saved['capture'])
             try:
                 app.values()
                 raise AssertionError('Duplicate text-box hotkey must be rejected')
             except ValueError as exc:
-                assert 'four distinct' in str(exc)
+                assert 'distinct hotkeys' in str(exc)
             app.vars['text'].set('Ctrl+2')
             try:
                 app.values()
