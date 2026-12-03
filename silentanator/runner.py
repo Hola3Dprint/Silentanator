@@ -12,7 +12,7 @@ from .core import DATA, StudySession, clear_session_pending, load_settings, solv
 from .windows import Hotkeys, SingleInstance, capture_bounds, contain_children, enable_dpi, no_activate, show_corner_dot, restore_foreground
 from .course_context import reference_folder, reference_file_paths
 from .updater import UpdateControl
-from .wifi_appearance import toggle_wifi_appearance
+from .wifi_appearance import prepare_wifi_appearance, toggle_wifi_appearance
 from .system_theme import SystemTheme
 
 
@@ -65,6 +65,8 @@ class Runner:
                 self.batch_key_counts[len(hotkeys)] = count
         self.wifi_appearance_key = None
         self.wifi_appearance_busy = False
+        self.wifi_appearance_preparing = False
+        self.wifi_appearance_requested = False
         if shortcut := self.settings.get('wifi_appearance_hotkey', '').strip():
             hotkeys.append(shortcut)
             self.wifi_appearance_key = len(hotkeys)
@@ -96,6 +98,8 @@ class Runner:
             self.activity(self.batch_message())
         self.root.protocol('WM_DELETE_WINDOW', self.close)
         self.set_silent(self.silent)
+        if self.wifi_appearance_key is not None:
+            self.root.after_idle(lambda: self.toggle_wifi_appearance(prepare_only=True))
 
     def set_silent(self, silent):
         self.silent = silent
@@ -630,14 +634,21 @@ class Runner:
         except Exception as exc:
             self.events.put(('error', str(exc)))
 
-    def toggle_wifi_appearance(self):
+    def toggle_wifi_appearance(self, *, prepare_only=False):
         if self.wifi_appearance_busy:
+            if self.wifi_appearance_preparing and not prepare_only:
+                self.wifi_appearance_requested = True
             return
         self.wifi_appearance_busy = True
+        self.wifi_appearance_preparing = prepare_only
 
         def work():
             try:
-                detail = toggle_wifi_appearance()
+                if prepare_only:
+                    prepare_wifi_appearance()
+                    detail = 'Wi-Fi appearance shortcut ready.'
+                else:
+                    detail = toggle_wifi_appearance()
             except Exception as exc:
                 detail = f'Wi-Fi appearance could not be changed: {exc}'
             self.events.put(('wifi_appearance', detail))
@@ -668,7 +679,11 @@ class Runner:
             state, detail = self.events.get_nowait()
             if state == 'wifi_appearance':
                 self.wifi_appearance_busy = False
+                self.wifi_appearance_preparing = False
                 self.activity(detail, update_stage=not self.busy)
+                if self.wifi_appearance_requested:
+                    self.wifi_appearance_requested = False
+                    self.toggle_wifi_appearance()
                 continue
             if state == 'input_sent':
                 self.question_input.configure(state='normal')

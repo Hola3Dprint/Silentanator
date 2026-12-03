@@ -58,7 +58,7 @@ Defaults:
 
 Setup lets you change capture, activity, text-box and exit hotkeys. Windows reserves the keys while running, so Ctrl+0 will no longer reset browser zoom. Conflicting hotkeys cause a startup error recorded in `%LOCALAPPDATA%/Silentanator/status.json`.
 
-An optional Wi-Fi appearance hotkey toggles the two local Windhawk styles while Silentanator runs. The shortcut only changes how the taskbar and Quick Settings look.
+Set a Wi-Fi appearance hotkey in Setup to use the shortcut. Silentanator prepares a portable Windhawk installation and its two theme-aware styles when the configured runner starts. The shortcut toggles the taskbar and Quick Settings appearance while your Wi-Fi connection stays active. Keep Wi-Fi in the first slot in Quick Settings.
 
 Setup, Live activity, and the question box follow the Windows app color mode and refresh when it changes.
 
